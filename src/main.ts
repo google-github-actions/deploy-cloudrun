@@ -323,7 +323,12 @@ export async function run(): Promise<void> {
           `command exited ${updateTrafficExec.exitCode}, but stderr had no output`;
         throw new Error(`failed to update traffic: ${errMsg}, full command:\n\t${commandString}`);
       }
-      setActionOutputs(parseUpdateTrafficResponse(updateTrafficExec.stdout));
+      setActionOutputs(
+        parseUpdateTrafficResponse(updateTrafficExec.stdout, {
+          revisionTraffic: revTraffic,
+          tagTraffic: tagTraffic,
+        }),
+      );
     }
   } catch (err) {
     const msg = errorMessage(err);
