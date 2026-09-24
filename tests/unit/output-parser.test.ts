@@ -193,6 +193,176 @@ test('#parseUpdateTrafficResponse', { concurrency: true }, async (suite) => {
       expected: { url: 'https://my-tag-1---test-basic-yaml-4goqgbaxqq-uc.a.run.app' },
     },
     {
+      name: 'prefers the requested revision over the first tagged one',
+      stdout: `
+            [
+              {
+                "displayPercent": "0%",
+                "displayRevisionId": "test-basic-yaml-00005-yus",
+                "displayTags": "pr-1",
+                "key": "test-basic-yaml-00005-yus",
+                "latestRevision": false,
+                "revisionName": "test-basic-yaml-00005-yus",
+                "serviceUrl": "https://test-basic-yaml-4goqgbaxqq-uc.a.run.app",
+                "specPercent": "0",
+                "specTags": "pr-1",
+                "statusPercent": "0",
+                "statusTags": "pr-1",
+                "tags": [
+                  {
+                    "inSpec": true,
+                    "inStatus": true,
+                    "tag": "pr-1",
+                    "url": "https://pr-1---test-basic-yaml-4goqgbaxqq-uc.a.run.app"
+                  }
+                ],
+                "urls": [
+                  "https://pr-1---test-basic-yaml-4goqgbaxqq-uc.a.run.app"
+                ]
+              },
+              {
+                "displayPercent": "100%",
+                "displayRevisionId": "LATEST (currently test-basic-yaml-00007-leg)",
+                "displayTags": "dev",
+                "key": "LATEST",
+                "latestRevision": true,
+                "revisionName": "test-basic-yaml-00007-leg",
+                "serviceUrl": "https://test-basic-yaml-4goqgbaxqq-uc.a.run.app",
+                "specPercent": "100",
+                "specTags": "dev",
+                "statusPercent": "100",
+                "statusTags": "dev",
+                "tags": [
+                  {
+                    "inSpec": true,
+                    "inStatus": true,
+                    "tag": "dev",
+                    "url": "https://dev---test-basic-yaml-4goqgbaxqq-uc.a.run.app"
+                  }
+                ],
+                "urls": [
+                  "https://dev---test-basic-yaml-4goqgbaxqq-uc.a.run.app"
+                ]
+              }
+            ]
+          `,
+      inputs: { revisionTraffic: 'LATEST=100' },
+      expected: { url: 'https://test-basic-yaml-4goqgbaxqq-uc.a.run.app' },
+    },
+    {
+      name: 'prefers the requested tag over the first tagged one',
+      stdout: `
+            [
+              {
+                "key": "test-basic-yaml-00005-yus",
+                "latestRevision": false,
+                "revisionName": "test-basic-yaml-00005-yus",
+                "serviceUrl": "https://test-basic-yaml-4goqgbaxqq-uc.a.run.app",
+                "specTags": "my-tag-1",
+                "statusTags": "my-tag-1",
+                "tags": [
+                  {
+                    "inSpec": true,
+                    "inStatus": true,
+                    "tag": "my-tag-1",
+                    "url": "https://my-tag-1---test-basic-yaml-4goqgbaxqq-uc.a.run.app"
+                  }
+                ],
+                "urls": [
+                  "https://my-tag-1---test-basic-yaml-4goqgbaxqq-uc.a.run.app"
+                ]
+              },
+              {
+                "key": "test-basic-yaml-00006-juz",
+                "latestRevision": true,
+                "revisionName": "test-basic-yaml-00006-juz",
+                "serviceUrl": "https://test-basic-yaml-4goqgbaxqq-uc.a.run.app",
+                "specTags": "my-tag-2",
+                "statusTags": "my-tag-2",
+                "tags": [
+                  {
+                    "inSpec": true,
+                    "inStatus": true,
+                    "tag": "my-tag-2",
+                    "url": "https://my-tag-2---test-basic-yaml-4goqgbaxqq-uc.a.run.app"
+                  }
+                ],
+                "urls": [
+                  "https://my-tag-2---test-basic-yaml-4goqgbaxqq-uc.a.run.app"
+                ]
+              }
+            ]
+          `,
+      inputs: { tagTraffic: 'my-tag-2=100' },
+      expected: { url: 'https://my-tag-2---test-basic-yaml-4goqgbaxqq-uc.a.run.app' },
+    },
+    {
+      name: 'falls back to the service url when the requested revision has no tag',
+      stdout: `
+            [
+              {
+                "key": "LATEST",
+                "latestRevision": true,
+                "revisionName": "test-basic-yaml-00006-juz",
+                "serviceUrl": "https://test-basic-yaml-4goqgbaxqq-uc.a.run.app",
+                "specTags": "-",
+                "statusTags": "-",
+                "tags": [],
+                "urls": []
+              },
+              {
+                "key": "test-basic-yaml-00005-yus",
+                "latestRevision": false,
+                "revisionName": "test-basic-yaml-00005-yus",
+                "serviceUrl": "https://test-basic-yaml-4goqgbaxqq-uc.a.run.app",
+                "specTags": "my-tag-1",
+                "statusTags": "my-tag-1",
+                "tags": [
+                  {
+                    "inSpec": true,
+                    "inStatus": true,
+                    "tag": "my-tag-1",
+                    "url": "https://my-tag-1---test-basic-yaml-4goqgbaxqq-uc.a.run.app"
+                  }
+                ],
+                "urls": [
+                  "https://my-tag-1---test-basic-yaml-4goqgbaxqq-uc.a.run.app"
+                ]
+              }
+            ]
+          `,
+      inputs: { revisionTraffic: 'test-basic-yaml-00006-juz=100' },
+      expected: { url: 'https://test-basic-yaml-4goqgbaxqq-uc.a.run.app' },
+    },
+    {
+      name: 'falls back to the first tag url when the requested target is missing',
+      stdout: `
+            [
+              {
+                "key": "test-basic-yaml-00005-yus",
+                "latestRevision": false,
+                "revisionName": "test-basic-yaml-00005-yus",
+                "serviceUrl": "https://test-basic-yaml-4goqgbaxqq-uc.a.run.app",
+                "specTags": "my-tag-1",
+                "statusTags": "my-tag-1",
+                "tags": [
+                  {
+                    "inSpec": true,
+                    "inStatus": true,
+                    "tag": "my-tag-1",
+                    "url": "https://my-tag-1---test-basic-yaml-4goqgbaxqq-uc.a.run.app"
+                  }
+                ],
+                "urls": [
+                  "https://my-tag-1---test-basic-yaml-4goqgbaxqq-uc.a.run.app"
+                ]
+              }
+            ]
+          `,
+      inputs: { revisionTraffic: 'some-other-revision=100' },
+      expected: { url: 'https://my-tag-1---test-basic-yaml-4goqgbaxqq-uc.a.run.app' },
+    },
+    {
       name: 'handles empty stdout',
       stdout: '',
       expected: {},
@@ -219,12 +389,12 @@ test('#parseUpdateTrafficResponse', { concurrency: true }, async (suite) => {
       if (tc.error) {
         assert.throws(
           () => {
-            parseUpdateTrafficResponse(tc.stdout);
+            parseUpdateTrafficResponse(tc.stdout, tc.inputs);
           },
           { message: tc.error },
         );
       } else {
-        const actual = parseUpdateTrafficResponse(tc.stdout);
+        const actual = parseUpdateTrafficResponse(tc.stdout, tc.inputs);
         assert.deepStrictEqual(actual, tc.expected);
       }
     });
