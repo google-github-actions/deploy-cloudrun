@@ -26,22 +26,32 @@ export interface ParseInputs {
 }
 
 /**
+ * UpdateTrafficTag is a tag attached to a traffic target
+ */
+interface UpdateTrafficTag {
+  inSpec?: boolean;
+  inStatus?: boolean;
+  tag?: string;
+  url?: string;
+}
+
+/**
  * UpdateTrafficItem is the response type for the gcloud run services update-traffic command
  */
 interface UpdateTrafficItem {
-  displayPercent: string;
-  displayRevisionId: string;
-  displayTags: string;
-  key: string;
-  latestRevision: boolean;
-  revisionName: string;
-  serviceUrl: string;
-  specPercent: string;
-  specTags: string;
-  statusPercent: string;
-  statusTags: string;
-  tags: string[];
-  urls: string[];
+  displayPercent?: string;
+  displayRevisionId?: string;
+  displayTags?: string;
+  key?: string;
+  latestRevision?: boolean;
+  revisionName?: string;
+  serviceUrl?: string;
+  specPercent?: string;
+  specTags?: string;
+  statusPercent?: string;
+  statusTags?: string;
+  tags?: UpdateTrafficTag[];
+  urls?: string[];
 }
 
 /**
